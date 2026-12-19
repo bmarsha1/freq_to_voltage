@@ -28,7 +28,7 @@
 #define WINDOW_LEN 100
 #define WINDOW_INVALID 151
 #define WINDOW_UNINITIALIZED 152
-#define WINDOW_ERROR_DELTA 5
+#define WINDOW_ERROR_DELTA 3
 //This cannot be set smaller than 2
 #define GATE_SAMPLES 5
 //#define INCLUDE_SQUARE // Comment out to remove test square generator
