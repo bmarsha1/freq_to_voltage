@@ -120,17 +120,17 @@ void handle_isr() {
         //Calculate the frequency
         //Use 64 bit integer to avoid overflow
         uint64_t freq = ((input_count * CLOCK_FREQ) / ref_count);
-
-        //Only send the value if we decide that the measurement is valid or we don't have enough readings
-        if ((freq > valid_freq_floor && freq < valid_freq_ceil) || window_readings < 20) {
+        if (freq > 50 && freq < 150) { // Not a sensor error
             time_of_last_measurement = to_ms_since_boot(get_absolute_time());
-            measured_freq = freq;
-            put_window(freq);
-        } else {
-            //Treat invalid reading as error - if the reading really was valid it will repeat and the average will stabilize
-            num_errors++;
+            //Only send the value if we decide that the measurement is valid or we don't have enough readings
+            if ((freq > valid_freq_floor && freq < valid_freq_ceil) || window_readings < 20) {
+                measured_freq = freq;
+                put_window(freq);
+            } else {
+                //Treat invalid reading as error
+                num_errors++;
+            }
         }
-
         //Clear interrupt
         pio_interrupt_clear(pio, 0);
     }
@@ -241,7 +241,7 @@ bool update_voltage() {
         printf("Error: Invalid readings detected\n");
         //In this case we probably shouldn't trust the most recent reading. Send the average and then clear the errors
         ethanol_percentage = avg_window() - 50;
-    } else if(to_ms_since_boot(get_absolute_time()) - local_time_of_last_measurement > 2000)
+    } else if(to_ms_since_boot(get_absolute_time()) - local_time_of_last_measurement > 5000)
     {
         //Send a zero if we lose the sensor entirely
         printf("Error: No signal from sensor\n");
