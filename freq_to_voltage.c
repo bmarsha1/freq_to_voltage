@@ -120,7 +120,7 @@ void handle_isr() {
         //Calculate the frequency
         //Use 64 bit integer to avoid overflow
         uint64_t freq = ((input_count * CLOCK_FREQ) / ref_count);
-        if (freq > 50 && freq < 150) { // Not a sensor error
+        if (freq >= 50 && freq <= 150) { // Not a sensor error
             time_of_last_measurement = to_ms_since_boot(get_absolute_time());
             //Only send the value if we decide that the measurement is valid or we don't have enough readings
             if ((freq > valid_freq_floor && freq < valid_freq_ceil) || window_readings < 20) {
